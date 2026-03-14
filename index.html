@@ -182,10 +182,9 @@ function calculate(){
     else{usd=usd.toFixed(2);}
     let total=usd*qty;
 
-    // 只显示数字，不带 USD
     discountCell.innerText=discountPrice.toFixed(2);
-    unitUsd.innerText=usd;
-    totalUsd.innerText=total;
+    unitUsd.innerText=usd;   // 只显示数字
+    totalUsd.innerText=total; // 只显示数字
 
     grandTotal+=parseFloat(total);
   });
@@ -211,11 +210,36 @@ function addRow(){
 
 function deleteRow(btn){ btn.closest("tr").remove(); calculate(); }
 function clearTable(){ document.getElementById("tableBody").innerHTML=""; calculate(); }
+
+// 导出 Excel 修复 input
 function exportExcel(){
   let table=document.getElementById("quoteTable");
+
+  // 先把 input 值写入 td
+  table.querySelectorAll("tbody tr").forEach(row=>{
+    row.children[0].innerText = row.children[0].querySelector("input").value;
+    row.children[1].innerText = row.children[1].querySelector("input").value;
+    row.children[2].innerText = row.children[2].querySelector("input").value;
+    row.children[3].innerText = row.children[3].querySelector("input").value;
+  });
+
   let wb=XLSX.utils.table_to_book(table,{sheet:"报价单"});
   XLSX.writeFile(wb,"报价单.xlsx");
+
+  // 导出完成后恢复 input
+  table.querySelectorAll("tbody tr").forEach(row=>{
+    let product=row.children[0].innerText;
+    let model=row.children[1].innerText;
+    let qty=row.children[2].innerText;
+    let price=row.children[3].innerText;
+
+    row.children[0].innerHTML=`<input value="${product}">`;
+    row.children[1].innerHTML=`<input value="${model}">`;
+    row.children[2].innerHTML=`<input value="${qty}" oninput="calculate()">`;
+    row.children[3].innerHTML=`<input value="${price}" oninput="calculate()">`;
+  });
 }
+
 function exportPDF(){
   const { jsPDF } = window.jspdf;
   let container=document.getElementById("quoteContent");
@@ -230,7 +254,7 @@ function exportPDF(){
   });
 }
 
-// 历史记录功能
+// 历史记录
 function saveHistory(){
   let company=document.getElementById("company").value;
   let client=document.getElementById("client").value;
